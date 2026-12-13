@@ -60,3 +60,5 @@ for the Dynamic Island; older models show it on the Lock Screen only).
 - If the strap goes out of range, the app reconnects automatically when it's back,
   even in the background. After 30 s without data the island shows "--".
 - With a free Apple ID the app stops opening after 7 days; run it again from Xcode.
+
+update email address
