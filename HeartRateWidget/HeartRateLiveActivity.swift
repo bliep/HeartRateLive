@@ -18,32 +18,32 @@ struct HeartRateLiveActivity: Widget {
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Label("Heart rate", systemImage: "heart.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.red)
-                        .padding(.leading, 4)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text(bpmText(context))
-                            .font(.system(size: 34, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                        Text("BPM")
-                            .font(.caption2.weight(.semibold))
+                // Both values in one row below the camera, so they stay level:
+                //   31.9 km/h          147 BPM
+                //             Live
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(spacing: 4) {
+                        HStack(alignment: .firstTextBaseline) {
+                            ExpandedValue(value: speedText(context), unit: "km/h")
+                            Spacer()
+                            ExpandedValue(value: bpmText(context), unit: "BPM")
+                        }
+                        .padding(.horizontal, 4)
+
+                        Text(statusText(context))
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    .padding(.trailing, 4)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    Text(statusText(context))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
             } compactLeading: {
-                Image(systemName: "heart.fill")
-                    .foregroundStyle(.red)
+                // Speed left of the camera, same size as BPM; shrinks to fit "88.8".
+                Text(speedText(context))
+                    .font(.system(size: IslandFont.compact, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(IslandFont.minScale)
+                    .contentTransition(.numericText())
             } compactTrailing: {
                 // White, as large as the compact island allows; shrinks to fit "180".
                 Text(bpmText(context))
@@ -62,6 +62,27 @@ struct HeartRateLiveActivity: Widget {
                     .minimumScaleFactor(IslandFont.minScale)
             }
             .keylineTint(.red)
+        }
+    }
+}
+
+/// Large number with a small unit, e.g. "31.9 km/h", kept on one line.
+private struct ExpandedValue: View {
+    let value: String
+    let unit: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Text(value)
+                .font(.system(size: IslandFont.expanded, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(IslandFont.minScale)
+                .contentTransition(.numericText())
+            Text(unit)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .fixedSize()
         }
     }
 }
@@ -107,6 +128,7 @@ private struct LockScreenView: View {
 private enum IslandFont {
     static let compact: CGFloat = 26
     static let minimal: CGFloat = 20
+    static let expanded: CGFloat = 34
     static let minScale: CGFloat = 0.5
 }
 
@@ -116,6 +138,12 @@ private func hasReading(_ context: ActivityViewContext<HeartRateAttributes>) -> 
 
 private func bpmText(_ context: ActivityViewContext<HeartRateAttributes>) -> String {
     hasReading(context) ? "\(context.state.bpm)" : "--"
+}
+
+/// Speed as "xx.x" (e.g. "12.3"), or "--" without a GPS fix.
+private func speedText(_ context: ActivityViewContext<HeartRateAttributes>) -> String {
+    guard let speed = context.state.speedKmh, !context.isStale else { return "--" }
+    return String(format: "%.1f", speed)
 }
 
 private func statusText(_ context: ActivityViewContext<HeartRateAttributes>) -> String {

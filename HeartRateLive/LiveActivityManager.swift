@@ -11,6 +11,10 @@ final class LiveActivityManager: ObservableObject {
     private var activity: Activity<HeartRateAttributes>?
     private var lastSent: HeartRateAttributes.ContentState?
     private var lastSentAt = Date.distantPast
+    /// Latest GPS speed, merged into every heart rate update.
+    private var speedKmh: Double?
+    /// Latest heart rate state, merged into every speed update.
+    private var heartRate: HeartRateAttributes.ContentState?
 
     private init() {
         // Re-attach to an activity that survived an app relaunch.
@@ -28,6 +32,10 @@ final class LiveActivityManager: ObservableObject {
             errorMessage = "Live Activities are turned off for this app in Settings."
             return
         }
+        var state = state
+        state.speedKmh = speedKmh
+        heartRate = state
+
         do {
             let new = try Activity.request(
                 attributes: HeartRateAttributes(sensorName: sensorName),
@@ -46,6 +54,23 @@ final class LiveActivityManager: ObservableObject {
 
     /// Safe to call on every reading; throttles to roughly one update per second.
     func update(_ state: HeartRateAttributes.ContentState) {
+        heartRate = state
+
+        var merged = state
+        merged.speedKmh = speedKmh
+        send(merged)
+    }
+
+    /// Safe to call on every GPS fix; shares the throttle with heart rate updates.
+    func update(speedKmh: Double?) {
+        self.speedKmh = speedKmh
+        guard var merged = heartRate else { return }
+
+        merged.speedKmh = speedKmh
+        send(merged)
+    }
+
+    private func send(_ state: HeartRateAttributes.ContentState) {
         guard let activity else { return }
         let now = Date()
         let connectionChanged = state.isConnected != lastSent?.isConnected

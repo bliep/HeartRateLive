@@ -11,6 +11,8 @@ struct HeartRateAttributes: ActivityAttributes {
         var isConnected: Bool
         /// False when the strap reports it has no skin contact.
         var hasSkinContact: Bool
+        /// GPS ground speed in km/h. nil without a valid fix.
+        var speedKmh: Double?
     }
 
     /// Static for the lifetime of the activity.

@@ -22,11 +22,14 @@
 	<string>1</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Connects to your heart rate strap to show your heart rate live.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Uses GPS to show your speed next to your heart rate.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>
+		<string>location</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>

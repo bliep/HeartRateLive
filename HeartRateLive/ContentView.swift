@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject private var monitor = HeartRateMonitor.shared
     @ObservedObject private var live = LiveActivityManager.shared
+    private let speed = SpeedMonitor.shared
 
     var body: some View {
         VStack(spacing: 24) {
@@ -36,10 +37,13 @@ struct ContentView: View {
             Spacer()
 
             Button {
+                // GPS runs only alongside the Live Activity, to save battery.
                 if live.isRunning {
                     live.stop()
+                    speed.stop()
                 } else {
                     live.start(sensorName: monitor.sensorName, state: monitor.currentState)
+                    if live.isRunning { speed.start() }
                 }
             } label: {
                 Label(live.isRunning ? "Remove from Dynamic Island" : "Show in Dynamic Island",
@@ -59,7 +63,11 @@ struct ContentView: View {
         }
         .padding()
         .animation(.default, value: monitor.bpm)
-        .onAppear { monitor.start() }
+        .onAppear {
+            monitor.start()
+            // Resume GPS for an activity that survived an app relaunch.
+            if live.isRunning { speed.start() }
+        }
     }
 
     private var statusText: String {

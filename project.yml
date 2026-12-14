@@ -33,8 +33,10 @@ targets:
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         NSBluetoothAlwaysUsageDescription: Connects to your heart rate strap to show your heart rate live.
+        NSLocationWhenInUseUsageDescription: Uses GPS to show your speed next to your heart rate.
         UIBackgroundModes:
           - bluetooth-central
+          - location
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).heartratelive
